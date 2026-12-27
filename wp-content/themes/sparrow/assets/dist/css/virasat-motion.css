@@ -1,0 +1,1057 @@
+/* Lenis Smooth Scroll & Virasat Editorial Motion */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* Subtle top scroll-progress hairline driven by Lenis progress */
+.v-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: #1f1f1f;
+  transform-origin: left center;
+  transform: scaleX(0);
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.65;
+  will-change: transform;
+}
+
+/* Scroll-triggered editorial reveals */
+.v-reveal {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  transition:
+    opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.v-reveal.v-reveal--scale {
+  transform: translate3d(0, 20px, 0) scale(0.97);
+}
+
+.v-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Smooth hover zoom on wedding photography cards */
+.service__media img,
+.project__media img,
+[class*="gallery"] img,
+[class*="card"] img {
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.service:hover .service__media img,
+.project:hover .project__media img,
+[class*="card"]:hover img {
+  transform: scale(1.035);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .v-scroll-progress {
+    display: none !important;
+  }
+  .v-intro__stage,
+  .v-intro__frame,
+  .v-intro__frame img,
+  .v-petal {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* =========================================================
+   Intro Gallery Story + Zoom-Through Hero Reveal (GSAP + Lenis)
+   Pure GPU transform-only compositing (no layout property tweens)
+   ========================================================= */
+html.v-intro-active,
+html.v-intro-active body {
+  overflow: hidden !important;
+}
+
+.v-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: radial-gradient(circle at 50% 44%, #f8f4ed 0%, #ebe2d5 62%, #dfd3c2 100%);
+  overflow: hidden;
+  perspective: 1400px;
+  will-change: opacity;
+}
+
+.v-intro[hidden] {
+  display: none;
+}
+
+.v-intro__stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform, opacity, filter;
+}
+
+/* Editorial white-bordered frames — fixed dimensions, animated ONLY via transforms */
+.v-intro__frame {
+  position: absolute;
+  overflow: hidden;
+  background: #ffffff;
+  padding: clamp(8px, 1vw, 13px);
+  box-shadow: 0 24px 60px rgba(24, 17, 11, 0.22), 0 4px 16px rgba(24, 17, 11, 0.1);
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+.v-intro__frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  will-change: transform;
+}
+
+/* Center hero frame: fixed gallery size; GSAP scales it from full-bleed down to 1.0 */
+.v-intro__frame--center {
+  left: 50%;
+  top: 50%;
+  width: min(52vw, 700px);
+  height: min(58vh, 450px);
+  margin-left: calc(min(52vw, 700px) / -2);
+  margin-top: calc(min(58vh, 450px) / -2);
+  z-index: 2;
+}
+
+/* Surrounding collage frames positioned at resting coordinates; GSAP drives 3D scatter -> rest */
+.v-intro__frame--tl {
+  left: clamp(4%, 9vw, 12%);
+  top: clamp(4%, 6vh, 8%);
+  width: min(22vw, 300px);
+  aspect-ratio: 4 / 3;
+  z-index: 4;
+}
+
+.v-intro__frame--br {
+  right: clamp(3%, 5vw, 7%);
+  bottom: clamp(5%, 7vh, 10%);
+  width: min(26vw, 350px);
+  aspect-ratio: 16 / 10;
+  z-index: 5;
+}
+
+.v-intro__frame--tr {
+  right: clamp(4%, 7vw, 10%);
+  top: clamp(6%, 8vh, 11%);
+  width: min(24vw, 320px);
+  aspect-ratio: 16 / 10;
+  z-index: 4;
+}
+
+.v-intro__frame--bl {
+  left: clamp(5%, 10vw, 13%);
+  bottom: clamp(4%, 6vh, 9%);
+  width: min(22vw, 300px);
+  aspect-ratio: 4 / 3;
+  z-index: 5;
+}
+
+.v-intro__frame--ml {
+  left: clamp(1%, 2.5vw, 4%);
+  top: 34%;
+  width: min(19vw, 255px);
+  aspect-ratio: 4 / 3;
+  z-index: 3;
+}
+
+@media (max-width: 768px) {
+  .v-intro__frame--center {
+    width: 78vw;
+    height: 36vh;
+    margin-left: -39vw;
+    margin-top: -18vh;
+  }
+  .v-intro__frame--tl { width: 40vw; left: 4%; top: 8%; }
+  .v-intro__frame--tr { width: 42vw; right: 4%; top: 14%; }
+  .v-intro__frame--bl { width: 42vw; left: 5%; bottom: 12%; }
+  .v-intro__frame--br { width: 44vw; right: 4%; bottom: 16%; }
+  .v-intro__frame--ml { display: none; }
+}
+
+/* Drifting crimson rose petals */
+.v-intro__petals {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  overflow: hidden;
+}
+
+.v-petal {
+  position: absolute;
+  top: -8%;
+  width: 16px;
+  height: 12px;
+  background: radial-gradient(circle at 35% 35%, #c92a3e 0%, #8b1122 85%);
+  border-radius: 65% 35% 70% 30% / 55% 45% 55% 45%;
+  opacity: 0.82;
+  box-shadow: 0 3px 8px rgba(70, 8, 18, 0.25);
+  animation: vPetalFall var(--d, 6.5s) linear var(--delay, 0s) infinite;
+}
+
+.v-petal:nth-child(1) { left: 8%; --d: 6.2s; --delay: -1.1s; width: 14px; height: 10px; }
+.v-petal:nth-child(2) { left: 19%; --d: 7.4s; --delay: -3.2s; width: 18px; height: 13px; filter: blur(0.5px); }
+.v-petal:nth-child(3) { left: 31%; --d: 5.8s; --delay: -0.4s; width: 13px; height: 10px; }
+.v-petal:nth-child(4) { left: 44%; --d: 7.1s; --delay: -4.5s; width: 19px; height: 14px; }
+.v-petal:nth-child(5) { left: 56%; --d: 6.0s; --delay: -2.0s; width: 15px; height: 11px; filter: blur(0.6px); }
+.v-petal:nth-child(6) { left: 68%; --d: 6.8s; --delay: -5.1s; width: 17px; height: 12px; }
+.v-petal:nth-child(7) { left: 79%; --d: 5.6s; --delay: -1.7s; width: 14px; height: 10px; }
+.v-petal:nth-child(8) { left: 89%; --d: 7.3s; --delay: -2.9s; width: 20px; height: 14px; filter: blur(0.8px); }
+.v-petal:nth-child(9) { left: 25%; --d: 6.5s; --delay: -5.6s; width: 12px; height: 9px; }
+.v-petal:nth-child(10) { left: 74%; --d: 6.1s; --delay: -3.8s; width: 15px; height: 11px; }
+
+@keyframes vPetalFall {
+  0% {
+    transform: translate3d(0, -5vh, 0) rotate(0deg) rotateX(0deg);
+    opacity: 0;
+  }
+  10% { opacity: 0.85; }
+  50% {
+    transform: translate3d(28px, 52vh, 0) rotate(160deg) rotateX(55deg);
+  }
+  90% { opacity: 0.8; }
+  100% {
+    transform: translate3d(-18px, 110vh, 0) rotate(320deg) rotateX(110deg);
+    opacity: 0;
+  }
+}
+
+.v-intro__vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.14) 0%, transparent 25%, transparent 74%, rgba(0, 0, 0, 0.32) 100%);
+  pointer-events: none;
+  z-index: 7;
+}
+
+.v-intro__ui {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: clamp(20px, 4vw, 44px);
+  pointer-events: none;
+  z-index: 8;
+}
+
+.v-intro__brand {
+  font-family: "Gilroy", "Poppins", sans-serif;
+  font-weight: 900;
+  font-size: clamp(12px, 1.2vw, 15px);
+  letter-spacing: 0.28em;
+  color: rgba(31, 31, 31, 0.78);
+  text-transform: uppercase;
+}
+
+.v-intro__skip {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(31, 31, 31, 0.22);
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #1f1f1f;
+  font-family: "Poppins", sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.v-intro__skip:hover,
+.v-intro__skip:focus-visible {
+  background: #1f1f1f;
+  border-color: #1f1f1f;
+  color: #ffffff;
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.v-intro__progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(31, 31, 31, 0.12);
+  z-index: 9;
+  pointer-events: none;
+}
+
+.v-intro__progress-bar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #1f1f1f;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+/* Hold hero hidden cleanly behind intro until GSAP reveal */
+html.v-intro-active .v-hero__line {
+  opacity: 0;
+  transform: translateY(36px);
+}
+
+html.v-intro-active .v-hero__meta,
+html.v-intro-active .v-hero__photo {
+  opacity: 0;
+}
+
+/* =========================================================
+   Services — FlowArt Stacked Story Scroll (Virasat Palette)
+   ========================================================= */
+.v-flow {
+  width: 100%;
+  overflow-x: clip;
+  position: relative;
+}
+
+.v-flow__section {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  overflow: hidden;
+}
+
+.v-flow__inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(16px, 2.2vw, 28px);
+  min-height: 100vh;
+  width: 100%;
+  padding: clamp(28px, 6vw, 64px) 4vw 4vw;
+  transform-origin: bottom left;
+  will-change: transform;
+  box-sizing: border-box;
+}
+
+/* Virasat Colour Palette Panels */
+.v-flow__section--sky .v-flow__inner {
+  background-color: #e6f7ff;
+  color: #1f1f1f;
+  --v-rule-color: rgba(31, 31, 31, 0.28);
+}
+
+.v-flow__section--ink .v-flow__inner {
+  background-color: #1f1f1f;
+  color: #f5f0e8;
+  --v-rule-color: rgba(245, 240, 232, 0.28);
+}
+
+.v-flow__section--ink .home-link,
+.v-flow__section--crimson .home-link {
+  color: inherit;
+}
+
+.v-flow__section--ivory .v-flow__inner {
+  background-color: #f5f0e8;
+  color: #1f1f1f;
+  --v-rule-color: rgba(31, 31, 31, 0.28);
+}
+
+.v-flow__section--crimson .v-flow__inner {
+  background-color: #8b1e2b;
+  color: #f8f4ed;
+  --v-rule-color: rgba(248, 244, 237, 0.3);
+}
+
+.v-flow__kicker {
+  margin: 0;
+  font-family: "Poppins", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.v-flow__rule {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--v-rule-color, rgba(31, 31, 31, 0.28));
+  width: 100%;
+}
+
+.v-flow__hero-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: clamp(20px, 4vw, 48px);
+  flex-wrap: wrap;
+}
+
+.v-flow__title {
+  margin: 0;
+  font-family: "Gilroy", "Poppins", sans-serif;
+  font-size: clamp(2.8rem, 8.8vw, 9.2rem);
+  font-weight: 900;
+  line-height: 0.86;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+}
+
+.v-flow__thumb {
+  position: relative;
+  margin: 0;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: clamp(200px, 34vh, 360px);
+  max-height: 44vh;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.24);
+}
+
+.v-flow__thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.32) 0%,
+    rgba(0, 0, 0, 0) 45%,
+    rgba(0, 0, 0, 0.14) 100%
+  );
+  pointer-events: none;
+}
+
+.v-flow__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+  transform: scale(1.02);
+  transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.v-flow__section:hover .v-flow__thumb img {
+  transform: scale(1.065);
+}
+
+.v-flow__cols {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(18px, 3vw, 42px);
+}
+
+.v-flow__col {
+  min-width: 180px;
+  flex: 1 1 200px;
+}
+
+.v-flow__col-title {
+  margin: 0 0 6px;
+  font-family: "Poppins", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.v-flow__col-text {
+  margin: 0;
+  font-family: "Poppins", sans-serif;
+  font-size: clamp(0.88rem, 1.15vw, 1.02rem);
+  line-height: 1.55;
+  opacity: 0.78;
+}
+
+.v-flow__foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-top: auto;
+}
+
+.v-flow__lead {
+  margin: 0;
+  max-width: 52ch;
+  font-family: "Poppins", sans-serif;
+  font-size: clamp(1rem, 1.8vw, 1.55rem);
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+@media (max-width: 768px) {
+  .v-flow__thumb {
+    width: 100%;
+  }
+}
+
+/* Hero Editorial Swiss Layout (Reference Match) */
+.hero.v-hero {
+  background: #ffffff;
+  color: #0b0b0b;
+  padding: clamp(78px, 6.5vw, 96px) clamp(18px, 2.5vw, 38px) clamp(20px, 2.8vw, 38px);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.v-hero__grid {
+  position: relative;
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.85fr);
+  grid-template-rows: auto auto 1fr;
+  column-gap: clamp(20px, 4vw, 64px);
+  row-gap: clamp(14px, 2.2vw, 30px);
+  width: 100%;
+}
+
+.v-hero__top-meta {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr auto;
+  align-items: start;
+  gap: 16px;
+}
+
+.v-hero__meta,
+.v-hero__meta p {
+  margin: 0;
+  font-family: "Poppins", sans-serif;
+  font-size: clamp(9px, 0.72vw, 11px);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #141414;
+}
+
+.v-hero__meta--loc {
+  grid-column: 2;
+}
+
+.v-hero__meta--upd {
+  grid-column: 3;
+}
+
+.v-hero__nav {
+  grid-column: 4;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: end;
+  white-space: nowrap;
+}
+
+.v-hero__nav-active {
+  color: #0b0b0b;
+  font-weight: 600;
+}
+
+.v-hero__nav a {
+  color: #8c8c8c;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.v-hero__nav a:hover {
+  color: #0b0b0b;
+}
+
+.v-hero__title {
+  grid-column: 1 / -1;
+  grid-row: 1 / 3;
+  align-self: start;
+  margin: 0;
+  font-family: "Anton", "Gilroy", "Poppins", sans-serif;
+  font-size: clamp(3.6rem, 11.4vw, 11.2rem);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  color: #0b0b0b !important;
+  pointer-events: none;
+  z-index: 4;
+  will-change: transform;
+}
+
+.v-hero__title-mask {
+  display: block;
+  padding-bottom: 0.04em;
+}
+
+.v-hero__line {
+  display: block;
+  color: #0b0b0b;
+  will-change: transform, opacity;
+}
+
+.v-hero__bottom-left {
+  grid-column: 1;
+  grid-row: 3;
+  align-self: end;
+  display: grid;
+  grid-template-columns: clamp(120px, 12.5vw, 195px) 1fr;
+  align-items: start;
+  gap: clamp(18px, 4vw, 64px);
+}
+
+.v-hero__photo {
+  margin: 0;
+  overflow: hidden;
+  border-radius: 0;
+  background: #eaeaea;
+  will-change: transform, opacity;
+}
+
+.v-hero__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  will-change: transform;
+}
+
+.v-hero__photo--sm {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+}
+
+.v-hero__photo--lg {
+  grid-column: 2;
+  grid-row: 2 / 4;
+  align-self: end;
+  justify-self: end;
+  width: min(100%, 490px);
+  aspect-ratio: 4 / 4.65;
+  z-index: 3;
+}
+
+.v-hero__copyright {
+  padding-top: 4px;
+}
+
+@media (max-width: 900px) {
+  .v-hero__grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+  }
+  .v-hero__top-meta {
+    grid-template-columns: 1fr 1fr;
+    grid-row: 1;
+  }
+  .v-hero__meta--loc { grid-column: 1; }
+  .v-hero__meta--upd { grid-column: 2; }
+  .v-hero__nav { grid-column: 1 / -1; justify-self: start; }
+  .v-hero__title {
+    grid-column: 1;
+    grid-row: 2;
+    font-size: clamp(3.4rem, 16vw, 6.2rem);
+  }
+  .v-hero__photo--lg {
+    grid-column: 1;
+    grid-row: 3;
+    width: 100%;
+    justify-self: stretch;
+  }
+  .v-hero__bottom-left {
+    grid-column: 1;
+    grid-row: 4;
+    grid-template-columns: 110px 1fr;
+    gap: 16px;
+  }
+}
+
+
+/* Guarantee hero is visible whenever intro is not active */
+html:not(.v-intro-active):not(.pt-intro) .hero__photo {
+  opacity: 1;
+}
+
+html:not(.v-intro-active):not(.pt-intro) .hero__wm-letter svg {
+  transform: translateY(0%);
+}
+
+/* =========================================================
+   Hero Editorial Motion — Ken Burns Breathing & Wordmark Depth
+   (Targets .hero__photo img & .hero__wordmark so main.js
+    scatter/orbit transforms on .hero__photo stay untouched)
+   ========================================================= */
+@keyframes v-ken-burns {
+  0% {
+    transform: scale(1.01) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.09) translate3d(-1.5%, -1.5%, 0);
+  }
+}
+
+.hero__photo {
+  transition: box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero__photo img {
+  animation: v-ken-burns 10s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.hero__photo:nth-of-type(even) img {
+  animation-duration: 12.5s;
+  animation-direction: alternate-reverse;
+}
+
+.hero__photo:nth-of-type(3n) img {
+  animation-duration: 8.5s;
+}
+
+.hero__photo:hover {
+  box-shadow: 0 24px 48px rgba(31, 31, 31, 0.28);
+  z-index: 20 !important;
+}
+
+.hero__photo:hover img {
+  animation-play-state: paused;
+  transform: scale(1.11);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero__wordmark {
+  transition: translate 0.25s ease-out;
+  translate: var(--v-wm-x, 0px) var(--v-wm-y, 0px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__photo img {
+    animation: none !important;
+    transform: none !important;
+  }
+  .hero__wordmark {
+    translate: none !important;
+  }
+}
+
+/* =========================================================
+   Mobile Cinematic Layout & Touch-Synced Motion (<= 768px)
+   ========================================================= */
+html,
+body,
+main {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+@media (max-width: 768px) {
+  /* Editorial 3-card fanned hero on mobile: clean, spacious, never cluttered */
+  .hero {
+    min-height: 100svh !important;
+    height: 100svh !important;
+  }
+
+  .hero__stage {
+    height: 100% !important;
+  }
+
+  .hero__wordmark {
+    top: 20% !important;
+    width: 90% !important;
+    margin-inline: auto !important;
+    z-index: 5 !important;
+  }
+
+  /* Hide extra cards on mobile so the 3 hero frames can breathe */
+  .hero__photo:nth-of-type(n+4) {
+    display: none !important;
+  }
+
+  .hero__photo {
+    aspect-ratio: 3 / 4 !important;
+    height: auto !important;
+    border-radius: 12px !important;
+    border: 4px solid #ffffff;
+    box-shadow: 0 20px 44px rgba(18, 24, 32, 0.18) !important;
+    animation: v-mobile-float 5.5s ease-in-out infinite;
+  }
+
+  .hero__photo:nth-of-type(1) {
+    left: 27% !important;
+    top: 59% !important;
+    width: 40vw !important;
+    max-width: 156px !important;
+    z-index: 2 !important;
+    transform: translate(-50%, -50%) rotate(-8deg) !important;
+    animation-delay: -1.4s;
+  }
+
+  .hero__photo:nth-of-type(2) {
+    left: 73% !important;
+    top: 59% !important;
+    width: 40vw !important;
+    max-width: 156px !important;
+    z-index: 2 !important;
+    transform: translate(-50%, -50%) rotate(8deg) !important;
+    animation-delay: -3.2s;
+  }
+
+  .hero__photo:nth-of-type(3) {
+    left: 50% !important;
+    top: 56% !important;
+    width: 52vw !important;
+    max-width: 205px !important;
+    z-index: 4 !important;
+    transform: translate(-50%, -50%) rotate(0deg) !important;
+    box-shadow: 0 26px 56px rgba(18, 24, 32, 0.24) !important;
+  }
+
+  @keyframes v-mobile-float {
+    0%, 100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -8px;
+    }
+  }
+
+  /* Generous AIDA section rhythm & crisp editorial type on mobile */
+  .intro,
+  .services,
+  .projects,
+  .cta {
+    padding-top: clamp(52px, 11vw, 84px);
+    padding-bottom: clamp(52px, 11vw, 84px);
+  }
+
+  .intro__title,
+  .projects__title,
+  .cta__title {
+    font-size: clamp(1.75rem, 6.8vw, 2.5rem);
+    line-height: 1.12;
+    max-width: 100%;
+  }
+
+  .service__title {
+    font-size: clamp(1.5rem, 6vw, 2.1rem);
+    line-height: 1.15;
+  }
+
+  /* Tactile mobile tap feedback & tighter reveal travel */
+  .v-reveal {
+    transform: translate3d(0, 18px, 0);
+    transition:
+      opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .v-reveal.v-reveal--scale {
+    transform: translate3d(0, 14px, 0) scale(0.95);
+  }
+
+  .service__media,
+  .project__media {
+    overflow: hidden;
+    border-radius: 10px;
+  }
+
+  .service:active .service__media img,
+  .project:active .project__media img,
+  .hero__photo:active img {
+    transform: scale(0.97);
+    transition: transform 0.2s ease-out;
+  }
+
+  /* Slightly calmer Ken Burns on small viewports */
+  .hero__photo img {
+    animation-duration: 11s;
+  }
+}
+
+/* =========================================================
+   Minimal & Eye-Catching Service Section Typography
+   ========================================================= */
+.v-flow__cols {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 10px 14px !important;
+  margin-top: 18px !important;
+  margin-bottom: 18px !important;
+}
+
+.v-flow__col {
+  flex: 0 0 auto;
+}
+
+.v-flow__col-title {
+  display: inline-block;
+  margin: 0 !important;
+  padding: 7px 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(31, 31, 31, 0.22);
+  font-size: 0.78rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(6px);
+}
+
+.v-flow__section--ink .v-flow__col-title {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.v-flow__lead {
+  font-size: clamp(1.02rem, 2.2vw, 1.32rem) !important;
+  line-height: 1.45 !important;
+  max-width: 34ch;
+  opacity: 0.88;
+}
+
+@media (max-width: 768px) {
+  .v-flow__cols {
+    gap: 8px 10px !important;
+    margin-top: 14px !important;
+    margin-bottom: 14px !important;
+  }
+
+  .v-flow__col-title {
+    padding: 6px 12px;
+    font-size: 0.7rem !important;
+  }
+
+  .v-flow__lead {
+    font-size: 0.98rem !important;
+    line-height: 1.45 !important;
+  }
+}
+
+/* =========================================================
+   3D Image Stream Work Showcase (ImageStreamHero Corridor)
+   ========================================================= */
+.v-stream-showcase {
+  position: relative;
+  width: 100%;
+  height: clamp(380px, 52vw, 560px);
+  margin: clamp(28px, 4vw, 48px) 0 clamp(36px, 5vw, 56px);
+  border-radius: 16px;
+  border: 1px solid rgba(31, 31, 31, 0.12);
+  background: radial-gradient(circle at 50% 48%, #ffffff 0%, #eaf7ff 70%, #d8eefa 100%);
+  overflow: hidden;
+  container-type: inline-size;
+}
+
+.v-stream-stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.v-stream-plane {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.v-stream-card {
+  position: absolute;
+  overflow: hidden;
+  backface-visibility: hidden;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+}
+
+.v-stream-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.v-stream-overlay {
+  position: relative;
+  z-index: 10;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(28px, 4vw, 48px) 24px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.v-stream-heading {
+  margin: 0;
+  font-family: "Gilroy", "Poppins", sans-serif;
+  font-weight: 900;
+  font-size: clamp(1.75rem, 3.8vw, 3.1rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: #1f1f1f;
+  text-shadow: 0 2px 18px rgba(234, 247, 255, 0.9);
+}
+
+.v-stream-sub {
+  margin: 0;
+  max-width: 38ch;
+  font-size: clamp(0.85rem, 1.4vw, 1rem);
+  line-height: 1.45;
+  color: rgba(31, 31, 31, 0.8);
+  background: rgba(234, 247, 255, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(31, 31, 31, 0.1);
+}
+
+@media (max-width: 768px) {
+  .v-stream-showcase {
+    height: 360px;
+    border-radius: 12px;
+  }
+}
