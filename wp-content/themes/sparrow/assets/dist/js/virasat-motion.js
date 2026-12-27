@@ -648,7 +648,7 @@
 
   function initImageStreamCorridors() {
     const hosts = document.querySelectorAll("[data-image-stream]");
-    hosts.forEach((host, hostIdx) => {
+    hosts.forEach((host) => {
       if (host.dataset.streamMounted === "1") return;
       host.dataset.streamMounted = "1";
 
@@ -667,36 +667,7 @@
         fan: 3.3,
         turnBirth: 6,
         turnExit: 28,
-        stops: 24,
       };
-
-      const rightName = `v-stream-r-${hostIdx}`;
-      const leftName = `v-stream-l-${hostIdx}`;
-
-      function buildKeyframes(dir, name) {
-        const steps = [];
-        for (let s = 0; s <= p.stops; s++) {
-          const u = s / p.stops;
-          const scale =
-            (p.birthHeight / p.cardHeight) *
-            Math.pow(p.exitHeight / p.birthHeight, u);
-          const z = p.perspective * (1 - 1 / scale);
-          const rail =
-            p.railExit - (p.railExit - p.railBirth) * Math.pow(1 - u, p.fan);
-          const turn = p.turnBirth + (p.turnExit - p.turnBirth) * u;
-          steps.push(
-            `${(u * 100).toFixed(2)}%{transform:translate3d(${(dir * rail).toFixed(
-              2
-            )}cqw,0,${z.toFixed(2)}cqw) rotateY(${(-dir * turn).toFixed(2)}deg)}`
-          );
-        }
-        return `@keyframes ${name}{${steps.join("")}}`;
-      }
-
-      const styleEl = document.createElement("style");
-      styleEl.textContent =
-        buildKeyframes(1, rightName) + buildKeyframes(-1, leftName);
-      host.prepend(styleEl);
 
       const stage = document.createElement("div");
       stage.className = "v-stream-stage";
@@ -707,7 +678,8 @@
       const plane = document.createElement("div");
       plane.className = "v-stream-plane";
 
-      [rightName, leftName].forEach((animName) => {
+      const items = [];
+      [1, -1].forEach((dir) => {
         for (let i = 0; i < cards; i++) {
           const item = STREAM_IMAGES[i % STREAM_IMAGES.length];
           const card = document.createElement("div");
@@ -720,8 +692,6 @@
           card.style.marginTop = `${-p.cardHeight / 2}cqw`;
           card.style.borderRadius = `${p.cardRadius}cqw`;
           card.style.willChange = "transform";
-          card.style.animation = `${animName} ${speed}s linear infinite`;
-          card.style.animationDelay = `${-((i * speed) / cards)}s`;
 
           const img = document.createElement("img");
           img.src = item.src;
@@ -731,11 +701,36 @@
           img.draggable = false;
           card.appendChild(img);
           plane.appendChild(card);
+
+          items.push({ el: card, dir, offset: i / cards });
         }
       });
 
       stage.appendChild(plane);
       host.prepend(stage);
+
+      function renderAt(elapsedSec) {
+        for (let k = 0; k < items.length; k++) {
+          const it = items[k];
+          const u = ((elapsedSec / speed + it.offset) % 1 + 1) % 1;
+          const scale = (p.birthHeight / p.cardHeight) * Math.pow(p.exitHeight / p.birthHeight, u);
+          const z = p.perspective * (1 - 1 / scale);
+          const rail = p.railExit - (p.railExit - p.railBirth) * Math.pow(1 - u, p.fan);
+          const turn = p.turnBirth + (p.turnExit - p.turnBirth) * u;
+          it.el.style.transform = `translate3d(${(it.dir * rail).toFixed(2)}cqw, 0, ${z.toFixed(2)}cqw) rotateY(${(-it.dir * turn).toFixed(2)}deg)`;
+          it.el.style.zIndex = String(Math.round(u * 100));
+        }
+      }
+
+      renderAt(0);
+
+      const t0 = performance.now();
+      function frame(now) {
+        if (!document.body.contains(host)) return;
+        renderAt((now - t0) / 1000);
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
     });
   }
 
