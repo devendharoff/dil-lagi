@@ -200,12 +200,32 @@
 
 @media (max-width: 768px) {
   .cam-hero {
-    height: 360vh;
+    height: 340vh;
+  }
+
+  .cam-hero__stage {
+    height: 100svh;
+  }
+
+  .cam-hero__hud {
+    padding: 76px 18px 22px;
   }
 
   .cam-hero__top {
     flex-direction: column;
     gap: 10px;
+  }
+
+  .cam-hero__nav {
+    background: rgba(244, 244, 246, 0.78);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    padding: 5px 10px;
+    border-radius: 999px;
+  }
+
+  .cam-hero__brand {
+    font-size: clamp(2rem, 11vw, 3.2rem);
   }
 
   .cam-hero__bottom {

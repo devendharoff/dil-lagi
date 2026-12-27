@@ -986,24 +986,34 @@ function initCameraHero3D() {
   fillLight.position.set(-3.5, -1, 4.5);
   scene.add(fillLight);
 
+  const isMobileViewport = () => window.innerWidth < 768;
+  const getBaseX = () => (isMobileViewport() ? -0.38 : -0.55);
+  const getBaseY = () => (isMobileViewport() ? -0.22 : -0.04);
+
   // Soft floor contact shadow catcher
   const shadowPlane = new THREE.Mesh(
     new THREE.PlaneGeometry(16, 16),
     new THREE.ShadowMaterial({ opacity: 0.16 })
   );
   shadowPlane.rotation.x = -Math.PI / 2;
-  shadowPlane.position.y = -1.32;
+  shadowPlane.position.y = isMobileViewport() ? -1.5 : -1.32;
   shadowPlane.receiveShadow = true;
   scene.add(shadowPlane);
 
   const rig = buildCameraRig();
   scene.add(rig.root);
 
-  const getBaseZ = () => (window.innerWidth < 768 ? 11.0 : 8.6);
+  const getBaseZ = () => {
+    const aspect = window.innerWidth / Math.max(window.innerHeight, 1);
+    if (aspect < 1) {
+      return Math.min(16.5, Math.max(11.5, 6.8 / Math.max(aspect, 0.42)));
+    }
+    return 8.6;
+  };
 
   const state = {
     camZ: getBaseZ(),
-    camX: 0,
+    camX: getBaseX(),
     camY: 0.16,
     rotY: -0.34,
     rotX: 0.06,
@@ -1023,7 +1033,7 @@ function initCameraHero3D() {
     const floatY = prefersReduced
       ? 0
       : Math.sin(timeSec * 1.4) * 0.032 * (1 - state.portalOpacity);
-    rig.root.position.y = -0.04 + floatY;
+    rig.root.position.y = getBaseY() + floatY;
     rig.root.rotation.y = state.rotY;
     rig.root.rotation.x = state.rotX;
 
@@ -1094,7 +1104,7 @@ function initCameraHero3D() {
       0.14
     );
 
-    // Phase 2 (0.28 -> 0.54): Dolly in toward the front glass element
+    // Phase 2 (0.28 -> 0.54): Dolly in toward the front glass element & reveal photo inside lens
     tl.to(
       state,
       {
@@ -1103,21 +1113,31 @@ function initCameraHero3D() {
         ease: "power2.inOut",
       },
       0.28
+    ).to(
+      state,
+      {
+        portalOpacity: 0.95,
+        portalRadius: 22,
+        portalScale: 1.08,
+        duration: 0.26,
+        ease: "power2.out",
+      },
+      0.34
     );
 
-    // Phase 3 (0.50 -> 0.74): Open 9-blade aperture iris & warm golden glow
+    // Phase 3 (0.50 -> 0.72): Open 9-blade aperture iris & warm golden glow
     tl.to(
       state,
       {
         aperture: 1.0,
         glow: 0.85,
-        duration: 0.24,
+        duration: 0.22,
         ease: "power2.inOut",
       },
       0.5
     );
 
-    // Phase 4 (0.70 -> 1.0): Push through lens portal into full-bleed wedding scene
+    // Phase 4 (0.66 -> 0.96): Push through lens portal into full-bleed wedding scene
     tl.to(
       state,
       {
@@ -1125,10 +1145,10 @@ function initCameraHero3D() {
         portalOpacity: 1,
         portalRadius: 78,
         portalScale: 1.0,
-        duration: 0.26,
-        ease: "power2.in",
+        duration: 0.3,
+        ease: "power2.inOut",
       },
-      0.7
+      0.66
     ).to(
       state,
       {
@@ -1137,7 +1157,7 @@ function initCameraHero3D() {
         duration: 0.14,
         ease: "power2.out",
       },
-      0.86
+      0.84
     );
 
     return true;
@@ -1153,6 +1173,11 @@ function initCameraHero3D() {
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
+    shadowPlane.position.y = isMobileViewport() ? -1.5 : -1.32;
+    if (window.scrollY < 10) {
+      state.camX = getBaseX();
+      state.camZ = getBaseZ();
+    }
     if (window.ScrollTrigger) window.ScrollTrigger.refresh();
   }
   window.addEventListener("resize", onResize);

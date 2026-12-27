@@ -655,15 +655,16 @@
       const cards = parseInt(host.dataset.cards || "9", 10);
       const speed = parseFloat(host.dataset.speed || "18");
       const axis = parseFloat(host.dataset.axis || "55");
+      const isCompact = host.clientWidth > 0 && host.clientWidth < 560;
       const p = {
         perspective: 30,
-        cardWidth: 18,
-        cardHeight: 25,
-        cardRadius: 0.4,
-        birthHeight: 2.6,
-        exitHeight: 46,
+        cardWidth: isCompact ? 26 : 18,
+        cardHeight: isCompact ? 36 : 25,
+        cardRadius: isCompact ? 0.8 : 0.4,
+        birthHeight: isCompact ? 4.0 : 2.6,
+        exitHeight: isCompact ? 56 : 46,
         railBirth: -11,
-        railExit: 44,
+        railExit: isCompact ? 46 : 44,
         fan: 3.3,
         turnBirth: 6,
         turnExit: 28,
