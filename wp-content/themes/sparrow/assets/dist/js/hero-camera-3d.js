@@ -359,7 +359,7 @@ function buildCameraRig() {
   const gripMaps = createPebbledGripMaps();
   const knurlMaps = createKnurlMaps(136);
   const titaniumMaps = createBrushedMetalMaps(0x9ca2ad, 16);
-  const anodizedMaps = createBrushedMetalMaps(0x1a1d23, 8);
+  const anodizedMaps = createPolymerBodyMaps();
   const modeDialTex = createModeDialTexture();
   const markingsTex = createBarrelMarkingsTexture();
 
@@ -373,7 +373,6 @@ function buildCameraRig() {
     titaniumMaps.map,
     titaniumMaps.normalMap,
     titaniumMaps.roughnessMap,
-    anodizedMaps.map,
     anodizedMaps.normalMap,
     anodizedMaps.roughnessMap,
     modeDialTex,
@@ -400,14 +399,14 @@ function buildCameraRig() {
     normalScale: new THREE.Vector2(0.35, 0.35),
   });
 
-  // Dark anodized aluminium (EVF housing, lens barrel collars, shutter collar)
+  // Dark bead-blasted anodized aluminium (EVF housing, lens barrel collars, shutter collar)
   const darkAnodizedMat = new THREE.MeshStandardMaterial({
-    map: anodizedMaps.map,
-    roughness: 1.0,
+    color: 0x1a1d23,
+    roughness: 0.72,
     roughnessMap: anodizedMaps.roughnessMap,
     metalness: 0.68,
     normalMap: anodizedMaps.normalMap,
-    normalScale: new THREE.Vector2(0.35, 0.35),
+    normalScale: new THREE.Vector2(0.28, 0.28),
   });
 
   // Fine-pebbled black rubber grip & eyecup
