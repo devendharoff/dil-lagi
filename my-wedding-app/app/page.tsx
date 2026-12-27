@@ -4,15 +4,15 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const WORK_IMAGES: StreamImage[] = [
-  { src: "/images/indian-weddings/pheras-royal.jpg", alt: "Twilight Pheras at a royal Udaipur courtyard" },
-  { src: "/images/indian-weddings/haldi-joy.jpg", alt: "Sunlit marigold Haldi celebration" },
-  { src: "/images/indian-weddings/mehendi-bridal.jpg", alt: "Candid bridal Mehendi laughter" },
-  { src: "/images/indian-weddings/sangeet-night.jpg", alt: "Jaipur palace Sangeet dance night" },
-  { src: "/images/indian-weddings/baraat-golden.jpg", alt: "Golden-hour Baraat procession" },
-  { src: "/images/indian-weddings/varmala-sunset.jpg", alt: "Sunset Varmala garland exchange" },
-  { src: "/images/indian-weddings/bridal-portrait.jpg", alt: "Crimson Banarasi bridal portrait" },
-  { src: "/images/indian-weddings/couple-haveli.jpg", alt: "Historic Jaipur haveli couple portrait" },
-  { src: "/images/indian-weddings/kerala-wedding.jpg", alt: "Kerala backwaters Kanjeevaram wedding" },
+  { src: "/images/dillagi-photos/mandapam-embrace.jpg", alt: "Sacred mandapam embrace" },
+  { src: "/images/dillagi-photos/talambralu-gold.jpg", alt: "Golden Talambralu ceremony" },
+  { src: "/images/dillagi-photos/mehendi-hand-portrait.jpg", alt: "Intricate bridal mehendi portrait" },
+  { src: "/images/dillagi-photos/akshinthalu-blessings.jpg", alt: "Family Akshinthalu blessings" },
+  { src: "/images/dillagi-photos/couple-outdoor-portrait.jpg", alt: "Outdoor couple portrait" },
+  { src: "/images/dillagi-photos/bride-mandapam-joy.jpg", alt: "Joyful bride on the mandapam" },
+  { src: "/images/dillagi-photos/bridal-jewelry-detail.jpg", alt: "Bridal jewelry and silk detail" },
+  { src: "/images/dillagi-photos/half-saree-sunlit.jpg", alt: "Sunlit half-saree milestone portrait" },
+  { src: "/images/dillagi-photos/jeelakarra-bellam.jpg", alt: "Traditional Jeelakarra Bellam ritual" },
 ];
 
 export default function Home() {

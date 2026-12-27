@@ -24,7 +24,7 @@
 
   function setupReveals() {
     const targets = document.querySelectorAll(
-      "section:not(.hero):not(.cam-hero):not(.v-flow):not(.parallax), .service, .project, .cta, .site-footer__top, article:not(.v-flow__section), figure:not(.hero__photo):not(.v-flow__thumb), .intro__title, .intro__kicker"
+      "section:not(.hero):not(.cam-hero):not(.v-flow):not(.v-services):not(.parallax), .service, .project, .cta, .site-footer__top, article:not(.v-flow__section):not(.v-service-row), figure:not(.hero__photo):not(.v-flow__thumb):not(.v-service-row__media), .intro__title, .intro__kicker"
     );
 
     if (observer) {
@@ -432,6 +432,137 @@
 
     gsap.registerPlugin(ScrollTrigger);
 
+    const serviceRows = Array.from(container.querySelectorAll("[data-service-row]"));
+    if (serviceRows.length > 0) {
+      if (prefersReduced) {
+        serviceRows.forEach((row) => row.classList.add("is-active"));
+        return;
+      }
+
+      const headerItems = Array.from(
+        container.querySelectorAll(
+          ".v-services__eyebrow, .v-services__heading, .v-services__intro"
+        )
+      );
+      if (headerItems.length > 0) {
+        gsap.set(headerItems, { opacity: 0, y: 24 });
+        const headerTween = gsap.to(headerItems, {
+          opacity: 1,
+          y: 0,
+          duration: 0.75,
+          stagger: 0.08,
+          ease: "power3.out",
+          clearProps: "transform",
+          scrollTrigger: {
+            trigger: container,
+            start: "top 82%",
+            once: true,
+          },
+        });
+        if (headerTween.scrollTrigger) flowTriggers.push(headerTween.scrollTrigger);
+      }
+
+      const canHover =
+        window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+      serviceRows.forEach((row) => {
+        const contentItems = Array.from(
+          row.querySelectorAll(
+            ".v-service-row__num, .v-service-row__title, .v-service-row__desc, .v-service-row__tags, .v-service-row__cta"
+          )
+        );
+        const media = row.querySelector(".v-service-row__media");
+        const img = media ? media.querySelector("img") : null;
+
+        if (contentItems.length > 0) {
+          gsap.set(contentItems, { opacity: 0, y: 22 });
+          const contentTween = gsap.to(contentItems, {
+            opacity: 1,
+            y: 0,
+            duration: 0.72,
+            stagger: 0.065,
+            ease: "power3.out",
+            clearProps: "transform",
+            scrollTrigger: {
+              trigger: row,
+              start: "top 80%",
+              once: true,
+            },
+          });
+          if (contentTween.scrollTrigger) flowTriggers.push(contentTween.scrollTrigger);
+        }
+
+        if (media) {
+          gsap.set(media, {
+            opacity: 0.35,
+            clipPath: "inset(7% 0% 7% 0% round 14px)",
+          });
+          const mediaReveal = gsap.to(media, {
+            opacity: 1,
+            clipPath: "inset(0% 0% 0% 0% round 14px)",
+            duration: 0.9,
+            ease: "power3.out",
+            clearProps: "clipPath",
+            scrollTrigger: {
+              trigger: row,
+              start: "top 82%",
+              once: true,
+            },
+          });
+          if (mediaReveal.scrollTrigger) flowTriggers.push(mediaReveal.scrollTrigger);
+
+          if (canHover && media.dataset.tiltBound !== "1") {
+            media.dataset.tiltBound = "1";
+            media.addEventListener("pointermove", (ev) => {
+              const rect = media.getBoundingClientRect();
+              if (!rect.width || !rect.height) return;
+              const px = (ev.clientX - rect.left) / rect.width;
+              const py = (ev.clientY - rect.top) / rect.height;
+              media.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+              media.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+              const rx = (0.5 - py) * 4;
+              const ry = (px - 0.5) * 4;
+              media.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+            });
+            media.addEventListener("pointerleave", () => {
+              media.style.transform = "";
+            });
+          }
+        }
+
+        if (img) {
+          const parallaxTween = gsap.fromTo(
+            img,
+            { yPercent: -6, scale: 1.14 },
+            {
+              yPercent: 6,
+              scale: 1.04,
+              ease: "none",
+              scrollTrigger: {
+                trigger: row,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 0.85,
+              },
+            }
+          );
+          if (parallaxTween.scrollTrigger) flowTriggers.push(parallaxTween.scrollTrigger);
+        }
+
+        flowTriggers.push(
+          ScrollTrigger.create({
+            trigger: row,
+            start: "top 68%",
+            end: "bottom 32%",
+            toggleClass: { targets: row, className: "is-active" },
+          })
+        );
+      });
+
+      ScrollTrigger.refresh();
+      return;
+    }
+
     const sections = Array.from(container.querySelectorAll("[data-flow-section]"));
     if (sections.length === 0) return;
 
@@ -504,35 +635,20 @@
   }
 
   const STREAM_IMAGES = [
-    { src: "wp-content/uploads/indian-weddings/pheras-royal.jpg", alt: "Royal Udaipur Pheras" },
-    { src: "wp-content/uploads/indian-weddings/haldi-joy.jpg", alt: "Sunlit Haldi ceremony" },
-    { src: "wp-content/uploads/indian-weddings/mehendi-bridal.jpg", alt: "Bridal Mehendi portrait" },
-    { src: "wp-content/uploads/indian-weddings/sangeet-night.jpg", alt: "Jaipur Sangeet dance" },
-    { src: "wp-content/uploads/indian-weddings/baraat-golden.jpg", alt: "Golden-hour Baraat" },
-    { src: "wp-content/uploads/indian-weddings/varmala-sunset.jpg", alt: "Sunset Varmala exchange" },
-    { src: "wp-content/uploads/indian-weddings/bridal-portrait.jpg", alt: "Crimson Banarasi bridal portrait" },
-    { src: "wp-content/uploads/indian-weddings/couple-haveli.jpg", alt: "Jaipur haveli couple portrait" },
-    { src: "wp-content/uploads/indian-weddings/kerala-wedding.jpg", alt: "Kerala backwaters wedding" },
+    { src: "wp-content/uploads/dillagi-photos/mandapam-embrace.jpg", alt: "Sacred mandapam embrace" },
+    { src: "wp-content/uploads/dillagi-photos/talambralu-gold.jpg", alt: "Golden Talambralu ceremony" },
+    { src: "wp-content/uploads/dillagi-photos/mehendi-hand-portrait.jpg", alt: "Intricate bridal mehendi portrait" },
+    { src: "wp-content/uploads/dillagi-photos/akshinthalu-blessings.jpg", alt: "Family Akshinthalu blessings" },
+    { src: "wp-content/uploads/dillagi-photos/couple-outdoor-portrait.jpg", alt: "Outdoor couple portrait" },
+    { src: "wp-content/uploads/dillagi-photos/bride-mandapam-joy.jpg", alt: "Joyful bride on the mandapam" },
+    { src: "wp-content/uploads/dillagi-photos/bridal-jewelry-detail.jpg", alt: "Bridal jewelry and silk detail" },
+    { src: "wp-content/uploads/dillagi-photos/half-saree-sunlit.jpg", alt: "Sunlit half-saree milestone portrait" },
+    { src: "wp-content/uploads/dillagi-photos/jeelakarra-bellam.jpg", alt: "Traditional Jeelakarra Bellam ritual" },
   ];
-
-  function buildCorridorKeyframes(dir, name, p) {
-    const steps = [];
-    for (let s = 0; s <= p.stops; s++) {
-      const u = s / p.stops;
-      const scale = (p.birthHeight / p.cardHeight) * Math.pow(p.exitHeight / p.birthHeight, u);
-      const z = p.perspective * (1 - 1 / scale);
-      const rail = p.railExit - (p.railExit - p.railBirth) * Math.pow(1 - u, p.fan);
-      const turn = p.turnBirth + (p.turnExit - p.turnBirth) * u;
-      steps.push(
-        `${(u * 100).toFixed(2)}%{transform:translate3d(${(dir * rail).toFixed(2)}cqw,0,${z.toFixed(2)}cqw) rotateY(${(-dir * turn).toFixed(2)}deg)}`
-      );
-    }
-    return `@keyframes ${name}{${steps.join("")}}`;
-  }
 
   function initImageStreamCorridors() {
     const hosts = document.querySelectorAll("[data-image-stream]");
-    hosts.forEach((host, idx) => {
+    hosts.forEach((host, hostIdx) => {
       if (host.dataset.streamMounted === "1") return;
       host.dataset.streamMounted = "1";
 
@@ -554,16 +670,32 @@
         stops: 24,
       };
 
-      const uid = `ish-${idx}-${Math.random().toString(36).slice(2, 7)}`;
-      const right = `${uid}-r`;
-      const left = `${uid}-l`;
-      const cardCls = `${uid}-c`;
+      const rightName = `v-stream-r-${hostIdx}`;
+      const leftName = `v-stream-l-${hostIdx}`;
+
+      function buildKeyframes(dir, name) {
+        const steps = [];
+        for (let s = 0; s <= p.stops; s++) {
+          const u = s / p.stops;
+          const scale =
+            (p.birthHeight / p.cardHeight) *
+            Math.pow(p.exitHeight / p.birthHeight, u);
+          const z = p.perspective * (1 - 1 / scale);
+          const rail =
+            p.railExit - (p.railExit - p.railBirth) * Math.pow(1 - u, p.fan);
+          const turn = p.turnBirth + (p.turnExit - p.turnBirth) * u;
+          steps.push(
+            `${(u * 100).toFixed(2)}%{transform:translate3d(${(dir * rail).toFixed(
+              2
+            )}cqw,0,${z.toFixed(2)}cqw) rotateY(${(-dir * turn).toFixed(2)}deg)}`
+          );
+        }
+        return `@keyframes ${name}{${steps.join("")}}`;
+      }
 
       const styleEl = document.createElement("style");
       styleEl.textContent =
-        buildCorridorKeyframes(1, right, p) +
-        buildCorridorKeyframes(-1, left, p) +
-        `@media(prefers-reduced-motion:reduce){.${cardCls}{animation-play-state:paused}}`;
+        buildKeyframes(1, rightName) + buildKeyframes(-1, leftName);
       host.prepend(styleEl);
 
       const stage = document.createElement("div");
@@ -575,11 +707,11 @@
       const plane = document.createElement("div");
       plane.className = "v-stream-plane";
 
-      [right, left].forEach((animName) => {
+      [rightName, leftName].forEach((animName) => {
         for (let i = 0; i < cards; i++) {
           const item = STREAM_IMAGES[i % STREAM_IMAGES.length];
           const card = document.createElement("div");
-          card.className = `v-stream-card ${cardCls}`;
+          card.className = "v-stream-card";
           card.style.left = "50%";
           card.style.top = `${axis}%`;
           card.style.width = `${p.cardWidth}cqw`;
@@ -587,13 +719,14 @@
           card.style.marginLeft = `${-p.cardWidth / 2}cqw`;
           card.style.marginTop = `${-p.cardHeight / 2}cqw`;
           card.style.borderRadius = `${p.cardRadius}cqw`;
+          card.style.willChange = "transform";
           card.style.animation = `${animName} ${speed}s linear infinite`;
-          card.style.animationDelay = `${-(i * speed) / cards}s`;
+          card.style.animationDelay = `${-((i * speed) / cards)}s`;
 
           const img = document.createElement("img");
           img.src = item.src;
           img.alt = item.alt || "";
-          img.loading = "lazy";
+          img.loading = "eager";
           img.decoding = "async";
           img.draggable = false;
           card.appendChild(img);
