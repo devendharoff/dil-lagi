@@ -1445,6 +1445,14 @@ a[href*="wa.me"].about__link:focus-visible {
 }
 
 @media (max-width: 960px) {
+  .dl-footer__inner {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  .dl-footer__statement {
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
   .dl-footer__bottom {
     grid-template-columns: 1fr;
   }
