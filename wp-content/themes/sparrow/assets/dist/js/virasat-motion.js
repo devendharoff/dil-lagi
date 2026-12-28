@@ -813,7 +813,7 @@
     if (document.querySelector(".dl-wa-float")) return;
     const btn = document.createElement("a");
     btn.className = "dl-wa-float";
-    btn.href = "https://wa.me/919912583190";
+    btn.href = "https://wa.me/919912583190?text=Hello%20Dil%20Lagi%20Photography%2C%20we%20are%20interested%20in%20your%20photography%20services%20and%20would%20like%20to%20get%20more%20information.";
     btn.target = "_blank";
     btn.rel = "noopener";
     btn.setAttribute("aria-label", "Chat on WhatsApp");

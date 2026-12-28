@@ -1691,3 +1691,83 @@ body {
     font-size: 12.5px;
   }
 }
+
+/* Contact Page Icon Cards */
+.dl-contact-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.dl-contact-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid rgba(24, 24, 24, 0.1);
+  color: #181818;
+  text-decoration: none;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.dl-contact-card:hover,
+.dl-contact-card:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+  outline: none;
+}
+
+.dl-contact-card__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: rgba(24, 24, 24, 0.06);
+  color: #181818;
+}
+
+.dl-contact-card--wa {
+  background: #25D366;
+  border-color: #25D366;
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(37, 211, 102, 0.28);
+}
+
+.dl-contact-card--wa .dl-contact-card__icon {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.dl-contact-card--gmail .dl-contact-card__icon {
+  background: rgba(234, 67, 53, 0.12);
+  color: #EA4335;
+}
+
+.dl-contact-card--ig .dl-contact-card__icon {
+  background: rgba(225, 48, 108, 0.12);
+  color: #E1306C;
+}
+
+.dl-contact-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dl-contact-card__body strong {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.dl-contact-card__body span {
+  font-size: 0.86rem;
+  opacity: 0.82;
+  word-break: break-word;
+}
