@@ -735,7 +735,95 @@
     });
   }
 
+  function setupDotMatrixLoaders() {
+    const els = document.querySelectorAll("[data-dotm-loader]");
+    if (!els.length) return;
+
+    const BASE_OPACITY = 0.08;
+    const GATE_OPACITY = 0.92;
+    const CYCLE_MS_BASE = 1600;
+
+    els.forEach((el) => {
+      if (el.__dotmBound) return;
+      el.__dotmBound = true;
+
+      const size = parseFloat(el.getAttribute("data-size")) || 36;
+      const dotSize = parseFloat(el.getAttribute("data-dot-size")) || 5;
+      const speed = parseFloat(el.getAttribute("data-speed")) || 1.8;
+
+      el.style.setProperty("--dotm-size", `${size}px`);
+      el.style.setProperty("--dotm-dot", `${dotSize}px`);
+      el.innerHTML = "";
+
+      const cells = [];
+      for (let row = 0; row < 5; row++) {
+        for (let col = 0; col < 5; col++) {
+          const dot = document.createElement("span");
+          const dx = col - 2;
+          const dy = row - 2;
+          const inCircle = dx * dx + dy * dy <= 5;
+          dot.className = inCircle
+            ? "dotm-circular-7__dot"
+            : "dotm-circular-7__dot dmx-inactive";
+          el.appendChild(dot);
+          if (inCircle) {
+            cells.push({
+              dot,
+              x: dx,
+              y: dy,
+              ring: Math.sqrt(dx * dx + dy * dy),
+              angle: Math.atan2(dy, dx),
+            });
+          }
+        }
+      }
+
+      function render(phase) {
+        const t = prefersReduced ? 0 : phase * Math.PI * 2;
+        for (let i = 0; i < cells.length; i++) {
+          const c = cells[i];
+          const petalWave = 0.5 + 0.5 * Math.cos(5 * c.angle - t * 1.7);
+          const ringWave = 0.5 + 0.5 * Math.cos(c.ring * 3.3 - t * 1.2);
+          const chordWave = 0.5 + 0.5 * Math.cos((c.x + c.y) * 1.6 + t * 1.35);
+          const petalGate = Math.pow(petalWave, 2.2);
+          const blend = 0.68 * petalGate + 0.22 * ringWave + 0.1 * chordWave;
+          c.dot.style.opacity = (BASE_OPACITY + (GATE_OPACITY - BASE_OPACITY) * blend).toFixed(3);
+        }
+      }
+
+      render(0);
+      if (prefersReduced) return;
+
+      const cycleMs = CYCLE_MS_BASE / Math.max(speed, 0.1);
+      const start = performance.now();
+
+      function tick(now) {
+        const intro = el.closest("#v-intro");
+        if (intro && intro.hasAttribute("hidden")) return;
+        const phase = ((now - start) % cycleMs) / cycleMs;
+        render(phase);
+        requestAnimationFrame(tick);
+      }
+
+      requestAnimationFrame(tick);
+    });
+  }
+
+  function ensureFloatingWhatsApp() {
+    if (document.querySelector(".dl-wa-float")) return;
+    const btn = document.createElement("a");
+    btn.className = "dl-wa-float";
+    btn.href = "https://wa.me/919912583190";
+    btn.target = "_blank";
+    btn.rel = "noopener";
+    btn.setAttribute("aria-label", "Chat on WhatsApp");
+    btn.textContent = "WhatsApp";
+    document.body.appendChild(btn);
+  }
+
   function init() {
+    ensureFloatingWhatsApp();
+    setupDotMatrixLoaders();
     setupIntroSequence();
     setupReveals();
     setupHeroParallax();
