@@ -1081,6 +1081,14 @@ a[href*="wa.me"].about__link {
   transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
 }
 
+a[href*="wa.me"].navbar__cta-link {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px !important;
+  border-radius: 999px !important;
+}
+
 a[href*="wa.me"].about__link {
   display: inline-flex;
   align-items: center;
@@ -1693,29 +1701,48 @@ body {
 }
 
 /* Contact Page Icon Cards */
+.contact__form-card {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  gap: 24px !important;
+  border-radius: 26px !important;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.14);
+}
+
+.contact__form-card > p {
+  color: rgba(255, 255, 255, 0.72) !important;
+  max-width: 46ch;
+  margin: 0 !important;
+}
+
 .dl-contact-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
+  width: 100%;
 }
 
 .dl-contact-card {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 16px 18px;
+  gap: 14px;
+  padding: 18px;
   border-radius: 14px;
-  background: #ffffff;
-  border: 1px solid rgba(24, 24, 24, 0.1);
-  color: #181818;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #ffffff;
   text-decoration: none;
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
 }
 
 .dl-contact-card:hover,
 .dl-contact-card:focus-visible {
   transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
   outline: none;
 }
 
@@ -1727,8 +1754,8 @@ body {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: rgba(24, 24, 24, 0.06);
-  color: #181818;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
 }
 
 .dl-contact-card--wa {
@@ -1738,36 +1765,54 @@ body {
   box-shadow: 0 10px 24px rgba(37, 211, 102, 0.28);
 }
 
+.dl-contact-card--wa:hover,
+.dl-contact-card--wa:focus-visible {
+  background: #1EBE57;
+  border-color: #1EBE57;
+  box-shadow: 0 14px 30px rgba(37, 211, 102, 0.42);
+}
+
 .dl-contact-card--wa .dl-contact-card__icon {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.22);
   color: #ffffff;
 }
 
 .dl-contact-card--gmail .dl-contact-card__icon {
-  background: rgba(234, 67, 53, 0.12);
-  color: #EA4335;
+  background: rgba(234, 67, 53, 0.18);
+  color: #ff7b72;
 }
 
 .dl-contact-card--ig .dl-contact-card__icon {
-  background: rgba(225, 48, 108, 0.12);
-  color: #E1306C;
+  background: rgba(225, 48, 108, 0.2);
+  color: #ff79a8;
+}
+
+.dl-contact-card--loc .dl-contact-card__icon {
+  background: rgba(255, 255, 255, 0.12);
+  color: #e5e7eb;
 }
 
 .dl-contact-card__body {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   min-width: 0;
 }
 
 .dl-contact-card__body strong {
-  font-size: 1rem;
+  font-size: 0.98rem;
   font-weight: 600;
   line-height: 1.25;
 }
 
 .dl-contact-card__body span {
-  font-size: 0.86rem;
+  font-size: 0.8rem;
   opacity: 0.82;
-  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  .dl-contact-grid {
+    grid-template-columns: 1fr;
+  }
 }
